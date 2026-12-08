@@ -1,0 +1,20 @@
+# Laboratório isolado: rede interna sem acesso ao exterior.
+# Uso: docker compose -f lab/docker-compose.yml up -d --build
+services:
+  sshd:
+    build: ./sshd
+    hostname: sshd-test
+    networks: [confaudit-lab]
+  nginx:
+    build: ./nginx
+    hostname: nginx-test
+    volumes:
+      - ./nginx/certs:/etc/nginx/certs:ro
+    networks: [confaudit-lab]
+  tools:
+    build: ./tools
+    networks: [confaudit-lab]
+
+networks:
+  confaudit-lab:
+    internal: true

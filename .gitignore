@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+# Certificados/chaves de teste geram-se com scripts/gen_ca.sh (não versionar)
+lab/nginx/certs/*
+!lab/nginx/certs/.gitkeep
+results/raw/confaudit/

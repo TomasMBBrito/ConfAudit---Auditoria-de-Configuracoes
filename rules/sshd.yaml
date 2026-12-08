@@ -1,0 +1,109 @@
+# Regras SSH (Filipa, Semana 1). Listas fechadas: confirmar com `ssh -Q kex|cipher|mac`
+# no contentor e com as referências da tabela de justificação (plano, secção 4.1).
+
+- id: SSH-001
+  service: sshd
+  phase: negotiation
+  category: Criptografia
+  objectives: [confidencialidade]
+  directive: kexalgorithms
+  check: { op: any_in, value: [diffie-hellman-group1-sha1, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1] }
+  severity: high   # TODO: baixar para group14-sha1 se a RFC 9142 o marcar como MAY
+  rationale: >
+    Troca de chaves com SHA-1 e/ou grupo DH de 1024 bits; algoritmos descontinuados para SSH.
+  fix: "KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512"
+  reference: "RFC 9142 (a confirmar); NIST SP 800-131A Rev. 2"
+
+- id: SSH-002
+  service: sshd
+  phase: authentication
+  category: Controlo de Acesso
+  objectives: [autenticidade, controlo de acesso]
+  directive: permitrootlogin
+  check: { op: not_in, value: ["no"] }
+  severity: high
+  rationale: >
+    Login direto como root dá controlo total após uma autenticação bem-sucedida
+    (viola o privilégio mínimo). prohibit-password ainda permite chave pública.
+  fix: "PermitRootLogin no"
+  reference: "NIST SP 800-53 AC-6; CIS OpenSSH (identificar benchmark e secção)"
+
+- id: SSH-003
+  service: sshd
+  phase: authentication
+  category: Autenticação
+  objectives: [autenticidade, controlo de acesso]
+  directive: passwordauthentication
+  check: { op: eq, value: "yes" }
+  severity: low    # alerta de política/contexto, não é por si só vulnerabilidade
+  rationale: >
+    Autenticação por palavra-passe expõe o serviço a ataques de força bruta e
+    credential stuffing; preferir chaves públicas.
+  fix: "PasswordAuthentication no"
+  reference: "CIS OpenSSH (identificar benchmark e secção)"
+
+- id: SSH-004
+  service: sshd
+  phase: authentication
+  category: Autenticação
+  objectives: [autenticidade, controlo de acesso]
+  directive: permitemptypasswords
+  check: { op: eq, value: "yes" }
+  severity: high
+  rationale: >
+    Contas sem palavra-passe podem autenticar-se sem qualquer segredo.
+  fix: "PermitEmptyPasswords no"
+  reference: "CIS OpenSSH (identificar benchmark e secção)"
+
+- id: SSH-005
+  service: sshd
+  phase: authentication
+  category: Autenticação
+  objectives: [autenticidade, controlo de acesso]
+  directive: maxauthtries
+  check: { op: gt, value: 4 }
+  severity: medium
+  rationale: >
+    Muitas tentativas por ligação facilitam ataques de força bruta (o default é 6).
+  fix: "MaxAuthTries 4"
+  reference: "CIS OpenSSH (identificar benchmark e secção)"
+
+- id: SSH-006
+  service: sshd
+  phase: session
+  category: Criptografia
+  objectives: [confidencialidade]
+  directive: ciphers
+  check: { op: any_match, value: ["-cbc$", "^3des", "^arcfour"] }
+  severity: high
+  rationale: >
+    CBC no SSH tem ataques de recuperação de texto em claro; 3DES tem bloco de 64 bits;
+    RC4 (arcfour) foi descontinuado no SSH.
+  fix: "Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr"
+  reference: "Albrecht et al. (2009); RFC 4344; RFC 8758; NIST SP 800-131A Rev. 2"
+
+- id: SSH-007
+  service: sshd
+  phase: session
+  category: Criptografia
+  objectives: [integridade]
+  directive: macs
+  check: { op: any_in, value: [hmac-md5, hmac-md5-96, hmac-sha1-96] }
+  severity: medium   # descontinuação, não ataque prático demonstrado
+  rationale: >
+    MACs baseados em MD5 ou com etiqueta SHA-1 truncada deixaram de ser recomendados.
+  fix: "MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-128-etm@openssh.com"
+  reference: "RFC 6151; Mozilla OpenSSH Guidelines"
+
+- id: SSH-008
+  service: sshd
+  phase: features
+  category: Configuração de Protocolo
+  objectives: [controlo de acesso]
+  directive: x11forwarding
+  check: { op: eq, value: "yes" }
+  severity: low    # alerta contextual
+  rationale: >
+    O reencaminhamento X11 aumenta a superfície de ataque no cliente e no servidor.
+  fix: "X11Forwarding no"
+  reference: "CIS OpenSSH (identificar benchmark e secção)"

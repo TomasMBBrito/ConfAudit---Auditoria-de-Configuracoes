@@ -1,0 +1,9 @@
+tool,rule_id,section,algorithms,levels,notes
+ssh-audit,SSH-001,kex,diffie-hellman-group1-sha1;diffie-hellman-group-exchange-sha1;diffie-hellman-group14-sha1,fail;warn,confirmar estrutura do JSON do ssh-audit
+ssh-audit,SSH-006,enc,,fail;warn,algorithms vazio = qualquer cifra assinalada; restringir se necessário
+ssh-audit,SSH-007,mac,hmac-md5;hmac-md5-96;hmac-sha1-96,fail;warn,
+sslyze,TLS-001,,,,"TODO: protocolos aceites (ssl_3_0, tls_1_0, tls_1_1)"
+sslyze,TLS-002,,,,TODO: suites aceites com RC4/3DES/NULL/EXPORT/MD5
+sslyze,TLS-003,,,,TODO: certificate_info -> tamanho da chave
+sslyze,TLS-004,,,,TODO: certificate_info -> algoritmo de assinatura
+sslyze,TLS-005,,,,TODO: confirmar se http_headers reporta HSTS (senão OUT_OF_SCOPE)

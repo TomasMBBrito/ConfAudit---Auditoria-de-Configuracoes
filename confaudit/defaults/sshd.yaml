@@ -1,0 +1,15 @@
+# Valores por omissão do sshd — GERAR COM O PRÓPRIO SSHD (Semana 1, Brito):
+#   docker compose run --rm sshd sh -c 'touch /tmp/vazio && sshd -T -f /tmp/vazio'
+#   ou: scripts/gen_sshd_defaults.sh
+# Os valores abaixo são PROVISÓRIOS (para os testes correrem) e têm de ser
+# substituídos pela saída real do OpenSSH 9.2 do contentor.
+version: "PROVISORIO - substituir pela saída de sshd -T (OpenSSH 9.2, debian:12-slim)"
+defaults:
+  permitrootlogin: prohibit-password
+  passwordauthentication: "yes"
+  permitemptypasswords: "no"
+  maxauthtries: "6"
+  x11forwarding: "no"
+  kexalgorithms: sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256
+  ciphers: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+  macs: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1

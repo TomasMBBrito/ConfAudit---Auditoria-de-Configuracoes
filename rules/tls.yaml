@@ -1,0 +1,92 @@
+# Regras Nginx/TLS/HTTP (Brito, Semana 2).
+
+- id: TLS-001
+  service: nginx
+  phase: version
+  category: Configuração de Protocolo
+  objectives: [confidencialidade]
+  directive: ssl_protocols
+  contexts: [server]
+  tls_only: true
+  check: { op: any_in, value: [SSLv3, TLSv1, TLSv1.1] }   # comparação por tokens exatos
+  severity: high
+  rationale: >
+    SSLv3, TLS 1.0 e TLS 1.1 estão descontinuados.
+  fix: "ssl_protocols TLSv1.2 TLSv1.3;"
+  reference: "RFC 8996; NIST SP 800-52 Rev. 2"
+
+- id: TLS-002
+  service: nginx
+  phase: cipher
+  category: Criptografia
+  objectives: [confidencialidade]
+  directive: ssl_ciphers
+  contexts: [server]
+  tls_only: true
+  check: { op: ciphers_match, value: ["RC4", "DES-CBC3|3DES", "NULL", "EXP", "MD5"] }
+  severity: high
+  rationale: >
+    As suites efetivas (após expansão pelo OpenSSL) incluem algoritmos fracos.
+    Nota: ssl_ciphers não define as suites de TLS 1.3.
+  fix: "ssl_ciphers ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256:ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384;"
+  reference: "NIST SP 800-52 Rev. 2; Mozilla Server Side TLS"
+
+- id: TLS-003
+  service: nginx
+  phase: authentication
+  category: Criptografia
+  objectives: [autenticidade]
+  directive: _cert_rsa_bits
+  contexts: [server]
+  tls_only: true
+  check: { op: lt, value: 2048 }
+  severity: high
+  rationale: >
+    Chaves RSA com menos de 2048 bits não oferecem segurança suficiente.
+  fix: "Emitir um certificado com chave RSA >= 2048 bits (ou ECDSA P-256)."
+  reference: "NIST SP 800-52 Rev. 2; NIST SP 800-131A Rev. 2"
+
+- id: TLS-004
+  service: nginx
+  phase: authentication
+  category: Criptografia
+  objectives: [autenticidade]
+  directive: _cert_sig_hash
+  contexts: [server]
+  tls_only: true
+  check: { op: eq, value: sha1 }
+  severity: high
+  rationale: >
+    Assinaturas SHA-1 em certificados estão descontinuadas (colisões práticas).
+  fix: "Reemitir o certificado com assinatura SHA-256 ou superior."
+  reference: "NIST SP 800-131A Rev. 2"
+
+- id: TLS-005
+  service: nginx
+  phase: http
+  category: Configuração de Protocolo
+  objectives: [confidencialidade, integridade]
+  directive: add_header
+  contexts: [server, location]
+  tls_only: true
+  check: { op: missing_header, value: Strict-Transport-Security }
+  severity: medium
+  rationale: >
+    Sem HSTS, o browser pode ser levado a usar HTTP (SSL stripping). Atenção:
+    um add_header num location anula os add_header herdados do server.
+  fix: 'add_header Strict-Transport-Security "max-age=31536000" always;  (repetir em cada location com add_header)'
+  reference: "RFC 6797; Mozilla Server Side TLS"
+
+- id: TLS-006
+  service: nginx
+  phase: http
+  category: Divulgação de Informação
+  objectives: [confidencialidade]
+  directive: server_tokens
+  contexts: [server]
+  check: { op: eq, value: "on" }
+  severity: low
+  rationale: >
+    Expõe a versão do Nginx nos cabeçalhos e páginas de erro (divulgação de informação).
+  fix: "server_tokens off;"
+  reference: "CIS NGINX (identificar benchmark e secção)"
