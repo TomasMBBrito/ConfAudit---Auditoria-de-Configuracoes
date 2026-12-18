@@ -1,7 +1,5 @@
-# Valores por omissão do Nginx — CONFIRMAR para a versão fixa do contentor
-# (documentação oficial da versão + `nginx -T` no contentor).
-# Nas versões recentes, ssl_protocols por omissão é "TLSv1.2 TLSv1.3";
-# em versões antigas incluía TLSv1 e TLSv1.1.
+# Valores por omissão do Nginx
+# (nginx.org, ngx_http_ssl_module e ngx_http_core_module).
 version: "A CONFIRMAR - registar imagem, tag e versão do Nginx/OpenSSL"
 defaults:
   ssl_protocols: TLSv1.2 TLSv1.3
