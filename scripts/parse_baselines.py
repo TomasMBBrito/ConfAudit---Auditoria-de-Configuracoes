@@ -42,7 +42,6 @@ def ssh_audit_detected(data: dict, row: dict) -> bool:
 
 
 def sslyze_detected(data: dict, row: dict) -> bool:
-    # TODO (Brito): implementar depois de ver um JSON real do sslyze da versão usada.
     # Ex.: protocolos aceites em scan_result -> ssl_3_0/tls_1_0/tls_1_1_cipher_suites,
     # certificado em certificate_info, HSTS em http_headers.
     raise NotImplementedError("Mapear o JSON do sslyze (ver docstring)")
