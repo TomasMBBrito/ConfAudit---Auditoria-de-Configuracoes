@@ -80,11 +80,11 @@ ferramenta não entram nas métricas dessa ferramenta e aparecem só na tabela d
 
 | Componente | Versão |
 |---|---|
-| Imagem sshd | `debian:12-slim`, OpenSSH ____ |
-| Imagem Nginx | `nginx:____`, Nginx ____, OpenSSL ____ |
-| ssh-audit | ____ |
-| sslyze | ____ |
-| Python / OpenSSL local | ____ / ____ |
+| Imagem sshd | `debian:12-slim`, OpenSSH 9.2p1 (Debian-2+deb12u10) |
+| Imagem Nginx | `nginx:1.26.3-bookworm`, Nginx 1.26.3, OpenSSL 3.0.11 (compilado) / 3.0.15 (em execução) |
+| ssh-audit | 3.3.0 |
+| sslyze | 6.1.0 |
+| Python / OpenSSL local | 3.14.7 / 3.5.9 |
 
 ## Estado (a fazer)
 
