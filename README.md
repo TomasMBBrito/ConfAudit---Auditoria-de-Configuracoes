@@ -101,9 +101,15 @@ Semana 1 (concluída):
 - [x] Primeiro resultado com 5 casos SSH (`results/primeiro_resultado.md`)
 - [x] Decisões registadas em `paper/decisoes.md`
 
-Por fazer:
+Semana 2:
 
-- [ ] Completar os casos (13 SSH, 11–12 Nginx/TLS) e a `ground_truth.csv`
+- [x] 13 casos SSH (`dataset/cases/sshd/`) e as respetivas linhas na `ground_truth.csv`
+- [x] Testes dos casos SSH (`tests/test_sshd.py`) e relatório em texto revisto
+- [ ] 11–12 casos Nginx/TLS, validados com `nginx -t`, e as linhas TLS na `ground_truth.csv`
+- [ ] Referências das regras TLS (TLS-006) e expansão de `ssl_ciphers` vs. OpenSSL do contentor
+
+Por fazer (Semana 3 em diante):
+
 - [ ] Implementar `sslyze_detected` em `scripts/parse_baselines.py` (ver um JSON real)
 - [ ] Confirmar se o sslyze reporta HSTS (TLS-005 em `coverage.csv`: `A_CONFIRMAR`)
 - [ ] Validação do parser com `sshd -T` (`results/validacao_sshd_T.csv`)

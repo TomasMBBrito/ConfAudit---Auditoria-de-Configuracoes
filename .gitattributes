@@ -1,0 +1,2 @@
+# Os scripts .sh correm em bash (Git Bash/WSL/contentores): têm de ter finais de linha LF.
+*.sh text eol=lf

@@ -54,3 +54,28 @@ Cada mudança de decisão fica aqui com a data e o motivo. É material para a se
   - **JSON** com `target`, `count` e a lista `findings`, em que cada finding tem todos os campos do `Finding` (regra, gravidade, linha, contexto, valor, origem, justificação, correção e referência). É este JSON que o `run_confaudit.py` grava em `results/raw/confaudit/`.
 - **Limitação conhecida:** o código 1 não distingue gravidades (um só `low` também dá 1). Trabalho futuro: uma opção `--fail-on high`.
 - **Estado:** proposta da Filipa, a confirmar na reunião de fim de semana.
+
+## 2026-12-19 — Semana 2: casos SSH (13) e ground truth
+
+- **Casos:** cada caso de um só erro é uma cópia do `ssh_00_seguro.conf` com **uma única linha** alterada. Assim, se uma regra falhar, sabe-se exatamente qual foi.
+  - Um erro cada: `ssh_05_empty_passwords` (SSH-004), `ssh_06_maxauthtries` (SSH-005, `MaxAuthTries 10`), `ssh_07_mac_md5` (SSH-007) e `ssh_08_x11` (SSH-008).
+  - Difíceis, que testam o parser e não as regras:
+    - `ssh_hard_primeiro_vence`: `no` na linha 3 e `yes` no fim → nada dispara;
+    - `ssh_hard_maxauthtries_ausente`: sem a diretiva → SSH-005 pelo default 6;
+    - `ssh_hard_match_root`: `PermitRootLogin yes` só dentro de `Match User admin` → SSH-002 nesse contexto, linha 12.
+  - Composto: `ssh_composto` com root + CBC (`aes256-cbc`) + X11 → SSH-002, SSH-006 e SSH-008. Aproxima-se de um servidor real mal configurado. Inclui o CBC de propósito, para o ssh-audit também ter um positivo comparável neste caso.
+- **Ground truth:** 8 linhas por caso SSH (104 no total). Nos casos difíceis, a coluna `notes` explica o porquê do valor esperado.
+- **Resultado:** o ConfAudit acerta nos 13 casos (13 VP, 91 VN, 0 FP, 0 FN). O ssh-audit só tem JSON dos 5 primeiros casos; os novos são corridos com o `run_baselines.sh` na Semana 3.
+- **A validar na Semana 3:**
+  - os 8 casos novos têm de passar no `sshd -t` dentro do contentor;
+  - o valor efetivo dos casos difíceis tem de ser confirmado com `sshd -T` (e com `sshd -T -C user=admin,...` no do Match).
+
+## 2026-12-19 — Relatório em texto mais legível (`report.py`)
+
+- **Mudança:**
+  - resumo por gravidade no topo (`3 problema(s) encontrado(s): 2 high, 1 low`);
+  - os findings de cada grupo ficam ordenados por linha;
+  - a linha e o contexto passam para uma linha própria «Onde», que diz também quando o valor não está declarado («não declarado; valor por omissão» ou «herdado do nível superior»). Antes aparecia só «(por_omissao)».
+- **Porquê:** é o relatório que se mostra na demo, e o `ssh_composto` tem de se ler sem explicação (passo 2.10 do guia).
+- **O que não mudou:** o formato JSON, que é o usado nas métricas.
+- `report.py` é um ficheiro partilhado: é preciso avisar o Brito.
