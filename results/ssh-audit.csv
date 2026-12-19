@@ -1,0 +1,16 @@
+case_id,service,rule_id,detected
+ssh_00_seguro,sshd,SSH-001,0
+ssh_00_seguro,sshd,SSH-006,0
+ssh_00_seguro,sshd,SSH-007,0
+ssh_01_root_login,sshd,SSH-001,0
+ssh_01_root_login,sshd,SSH-006,0
+ssh_01_root_login,sshd,SSH-007,0
+ssh_02_password,sshd,SSH-001,0
+ssh_02_password,sshd,SSH-006,0
+ssh_02_password,sshd,SSH-007,0
+ssh_03_cbc,sshd,SSH-001,0
+ssh_03_cbc,sshd,SSH-006,1
+ssh_03_cbc,sshd,SSH-007,0
+ssh_04_group1_sha1,sshd,SSH-001,1
+ssh_04_group1_sha1,sshd,SSH-006,0
+ssh_04_group1_sha1,sshd,SSH-007,0
