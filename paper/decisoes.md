@@ -39,3 +39,18 @@ Cada mudança de decisão fica aqui com a data e o motivo. É material para a se
 - As referências «CIS OpenSSH» foram substituídas pelo **CIS Debian Linux 12 Benchmark v2.0.0 (28/05/2026)**, porque o laboratório usa `debian:12-slim`. Os números foram confirmados no PDF: 5.1.16 (MaxAuthTries), 5.1.19 (PermitEmptyPasswords), 5.1.20 (PermitRootLogin) e 5.1.8 (DisableForwarding, que cobre o X11; nível 1 em workstations, nível 2 em servidores). Também se acrescentaram as recomendações de algoritmos às regras de criptografia: 5.1.12 (KexAlgorithms) na SSH-001, 5.1.6 (Ciphers) na SSH-006 e 5.1.15 (MACs) na SSH-007. Só citamos o número e o título, sem copiar texto do CIS.
 - **SSH-003:** o CIS (v2.0.0, capítulo 5.1) não tem uma recomendação para desligar o `PasswordAuthentication`. Por isso a referência passou a ser o NISTIR 7966 e as Mozilla OpenSSH Guidelines, e a gravidade fica `low` (é uma questão de política, não uma vulnerabilidade).
 - **SSH-001:** RFC 9142, secções 3.2.1 e 3.4 e Tabela 12, e CIS 5.1.12.
+
+## 2026-12-19 — Defaults do Nginx (`confaudit/defaults/nginx.yaml`)
+
+- **Versão fixada:** nginx 1.26.3 (imagem `nginx:1.26.3-bookworm`), OpenSSL 3.0.11 (compilado) / 3.0.15 (em execução), como está no README.
+- **Fonte dos defaults:** a documentação oficial do nginx (`ngx_http_ssl_module` e `ngx_http_core_module`). `ssl_protocols TLSv1.2 TLSv1.3` é o default desde a versão 1.23.4, `ssl_ciphers HIGH:!aNULL:!MD5` e `server_tokens on`.
+- **Porque não o `nginx -T`:** ao contrário do `sshd -T`, o `nginx -T` só mostra a configuração que está escrita nos ficheiros, não os valores por omissão. Por isso, no Nginx a fonte certa é a documentação da versão fixada.
+- **Limitação:** a expansão de `ssl_ciphers` (TLS-002) usa o OpenSSL local, que pode ser diferente do OpenSSL do contentor (3.0.x). Fica para confirmar na Semana 2 (passo 2.3 do guia).
+
+## 2026-12-19 — CLI: código de saída e formato JSON (a confirmar com o Brito)
+
+- **Proposta:** manter tudo como está.
+  - **Código de saída 1** quando há pelo menos um finding, 0 quando não há. É a convenção dos linters e permite usar o ConfAudit num pipeline de CI: a build falha se a configuração tiver problemas.
+  - **JSON** com `target`, `count` e a lista `findings`, em que cada finding tem todos os campos do `Finding` (regra, gravidade, linha, contexto, valor, origem, justificação, correção e referência). É este JSON que o `run_confaudit.py` grava em `results/raw/confaudit/`.
+- **Limitação conhecida:** o código 1 não distingue gravidades (um só `low` também dá 1). Trabalho futuro: uma opção `--fail-on high`.
+- **Estado:** proposta da Filipa, a confirmar na reunião de fim de semana.

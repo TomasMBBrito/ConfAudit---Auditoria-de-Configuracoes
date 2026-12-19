@@ -1,6 +1,11 @@
 # Valores por omissão do Nginx
-# (nginx.org, ngx_http_ssl_module e ngx_http_core_module).
-version: "A CONFIRMAR - registar imagem, tag e versão do Nginx/OpenSSL"
+# Fonte: documentação oficial (nginx.org, ngx_http_ssl_module e ngx_http_core_module).
+#   ssl_protocols: "TLSv1.2 TLSv1.3" é o default desde o nginx 1.23.4 (logo, vale para 1.26.3)
+#   ssl_ciphers:   "HIGH:!aNULL:!MD5"
+#   server_tokens: "on"
+# Nota: `nginx -T` mostra só a configuração escrita nos ficheiros, não os valores por
+# omissão; por isso a fonte é a documentação da versão fixada (ver paper/decisoes.md).
+version: "nginx/1.26.3 (imagem nginx:1.26.3-bookworm), OpenSSL 3.0.11 (compilado) / 3.0.15 (em execução)"
 defaults:
   ssl_protocols: TLSv1.2 TLSv1.3
   ssl_ciphers: HIGH:!aNULL:!MD5

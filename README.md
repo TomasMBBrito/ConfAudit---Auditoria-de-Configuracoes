@@ -33,12 +33,14 @@ paper/                artigo (template SRC)
 ## Pré-requisitos
 
 - Python 3.11+ e OpenSSL no PATH (usado para expandir `ssl_ciphers`)
+- Bash (no Windows: Git Bash). Se o `openssl` não estiver no PATH, os testes do Nginx
+  são ignorados; no PowerShell: `$env:Path += ";C:\Program Files\Git\usr\bin;C:\Program Files\Git\bin"`
 - Docker com Docker Compose (só para o laboratório e as ferramentas de comparação)
 
 ## Instalação
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 bash scripts/gen_ca.sh          # CA privada + certificados good/short/sha1 em lab/nginx/certs
 python -m pytest -q
@@ -76,7 +78,7 @@ python scripts/compute_metrics.py       # results/metrics.csv + coverage_table.c
 Unidade de avaliação: par **caso + regra** (VP, FP, FN, VN). As regras `OUT_OF_SCOPE` de cada
 ferramenta não entram nas métricas dessa ferramenta e aparecem só na tabela de cobertura.
 
-## Versões utilizadas (preencher)
+## Versões utilizadas
 
 | Componente | Versão |
 |---|---|
@@ -86,15 +88,26 @@ ferramenta não entram nas métricas dessa ferramenta e aparecem só na tabela d
 | sslyze | 6.1.0 |
 | Python / OpenSSL local | 3.14.7 / 3.5.9 |
 
-## Estado (a fazer)
+## Estado
 
-- [ ] Substituir os defaults **provisórios** de `confaudit/defaults/sshd.yaml` (`gen_sshd_defaults.sh`)
-- [ ] Confirmar `confaudit/defaults/nginx.yaml` e a tag do Nginx para a versão fixa
-- [ ] Fechar as listas de algoritmos com `ssh -Q` e confirmar as referências
+Semana 1 (concluída):
+
+- [x] Laboratório Docker com versões fixas (tabela acima)
+- [x] Defaults reais em `confaudit/defaults/sshd.yaml` (`gen_sshd_defaults.sh`, `sshd -T`)
+- [x] `confaudit/defaults/nginx.yaml` confirmado para o nginx 1.26.3 (documentação oficial)
+- [x] Listas de algoritmos fechadas com `ssh -Q` (`results/ssh_supported_*.txt`)
+- [x] Referências das regras SSH confirmadas (RFC 9142, CIS Debian Linux 12 v2.0.0, NIST)
+- [x] Estrutura do JSON do ssh-audit confirmada em `ssh_audit_detected`
+- [x] Primeiro resultado com 5 casos SSH (`results/primeiro_resultado.md`)
+- [x] Decisões registadas em `paper/decisoes.md`
+
+Por fazer:
+
 - [ ] Completar os casos (13 SSH, 11–12 Nginx/TLS) e a `ground_truth.csv`
 - [ ] Implementar `sslyze_detected` em `scripts/parse_baselines.py` (ver um JSON real)
-- [ ] Confirmar a estrutura do JSON do ssh-audit em `ssh_audit_detected`
 - [ ] Confirmar se o sslyze reporta HSTS (TLS-005 em `coverage.csv`: `A_CONFIRMAR`)
+- [ ] Validação do parser com `sshd -T` (`results/validacao_sshd_T.csv`)
+- [ ] Métricas finais, análise de FP/FN e artigo
 
 ## Limitações conhecidas
 
