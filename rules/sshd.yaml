@@ -1,5 +1,7 @@
-# Regras SSH (Filipa, Semana 1). Listas fechadas: confirmar com `ssh -Q kex|cipher|mac`
-# no contentor e com as referências da tabela de justificação (plano, secção 4.1).
+# Regras SSH (Filipa, Semana 1). Referências CIS: CIS Debian Linux 12 Benchmark v2.0.0 (28/05/2026).
+# Listas fechadas com `ssh -Q kex|cipher|mac` no contentor
+# (OpenSSH 9.2p1, results/ssh_supported_*.txt); ver paper/decisoes.md.
+# Referências a confirmar com a tabela de justificação (plano, secção 4.1).
 
 - id: SSH-001
   service: sshd
@@ -8,11 +10,13 @@
   objectives: [confidencialidade]
   directive: kexalgorithms
   check: { op: any_in, value: [diffie-hellman-group1-sha1, diffie-hellman-group-exchange-sha1, diffie-hellman-group14-sha1] }
-  severity: high   # TODO: baixar para group14-sha1 se a RFC 9142 o marcar como MAY
+  severity: high   # group1-sha1 e gex-sha1: SHOULD NOT; group14-sha1: MAY só por legado (ver decisoes.md)
   rationale: >
-    Troca de chaves com SHA-1 e/ou grupo DH de 1024 bits; algoritmos descontinuados para SSH.
+    Troca de chaves com SHA-1 e/ou grupo DH de 1024 bits. A RFC 9142 classifica
+    group1-sha1 e group-exchange-sha1 como SHOULD NOT; group14-sha1 é só MAY, para
+    compatibilidade com implementações antigas, e prevê que venha a ser descontinuado.
   fix: "KexAlgorithms curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512"
-  reference: "RFC 9142 (a confirmar); NIST SP 800-131A Rev. 2"
+  reference: "RFC 9142, sec. 3.2.1, 3.4 e Tabela 12; NIST SP 800-131A Rev. 2; CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.12"
 
 - id: SSH-002
   service: sshd
@@ -26,7 +30,7 @@
     Login direto como root dá controlo total após uma autenticação bem-sucedida
     (viola o privilégio mínimo). prohibit-password ainda permite chave pública.
   fix: "PermitRootLogin no"
-  reference: "NIST SP 800-53 AC-6; CIS OpenSSH (identificar benchmark e secção)"
+  reference: "NIST SP 800-53 Rev. 5 AC-6; CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.20"
 
 - id: SSH-003
   service: sshd
@@ -40,7 +44,7 @@
     Autenticação por palavra-passe expõe o serviço a ataques de força bruta e
     credential stuffing; preferir chaves públicas.
   fix: "PasswordAuthentication no"
-  reference: "CIS OpenSSH (identificar benchmark e secção)"
+  reference: "NISTIR 7966 (Security of Interactive and Automated Access Management Using SSH); Mozilla OpenSSH Guidelines"
 
 - id: SSH-004
   service: sshd
@@ -53,7 +57,7 @@
   rationale: >
     Contas sem palavra-passe podem autenticar-se sem qualquer segredo.
   fix: "PermitEmptyPasswords no"
-  reference: "CIS OpenSSH (identificar benchmark e secção)"
+  reference: "CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.19"
 
 - id: SSH-005
   service: sshd
@@ -66,7 +70,7 @@
   rationale: >
     Muitas tentativas por ligação facilitam ataques de força bruta (o default é 6).
   fix: "MaxAuthTries 4"
-  reference: "CIS OpenSSH (identificar benchmark e secção)"
+  reference: "CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.16"
 
 - id: SSH-006
   service: sshd
@@ -80,7 +84,7 @@
     CBC no SSH tem ataques de recuperação de texto em claro; 3DES tem bloco de 64 bits;
     RC4 (arcfour) foi descontinuado no SSH.
   fix: "Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr"
-  reference: "Albrecht et al. (2009); RFC 4344; RFC 8758; NIST SP 800-131A Rev. 2"
+  reference: "Albrecht et al. (2009); RFC 4344; RFC 8758; NIST SP 800-131A Rev. 2; CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.6"
 
 - id: SSH-007
   service: sshd
@@ -88,12 +92,14 @@
   category: Criptografia
   objectives: [integridade]
   directive: macs
-  check: { op: any_in, value: [hmac-md5, hmac-md5-96, hmac-sha1-96] }
+  check: { op: any_in, value: [hmac-md5, hmac-md5-96, hmac-sha1-96,
+                              hmac-md5-etm@openssh.com, hmac-md5-96-etm@openssh.com,
+                              hmac-sha1-96-etm@openssh.com] }
   severity: medium   # descontinuação, não ataque prático demonstrado
   rationale: >
     MACs baseados em MD5 ou com etiqueta SHA-1 truncada deixaram de ser recomendados.
   fix: "MACs hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,umac-128-etm@openssh.com"
-  reference: "RFC 6151; Mozilla OpenSSH Guidelines"
+  reference: "RFC 6151; Mozilla OpenSSH Guidelines; CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.15"
 
 - id: SSH-008
   service: sshd
@@ -106,4 +112,4 @@
   rationale: >
     O reencaminhamento X11 aumenta a superfície de ataque no cliente e no servidor.
   fix: "X11Forwarding no"
-  reference: "CIS OpenSSH (identificar benchmark e secção)"
+  reference: "CIS Debian Linux 12 Benchmark v2.0.0, rec. 5.1.8 (DisableForwarding; nível 2 em servidores)"
