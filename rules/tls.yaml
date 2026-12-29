@@ -13,7 +13,7 @@
   rationale: >
     SSLv3, TLS 1.0 e TLS 1.1 estão descontinuados.
   fix: "ssl_protocols TLSv1.2 TLSv1.3;"
-  reference: "RFC 8996; NIST SP 800-52 Rev. 2"
+  reference: "RFC 8996 (TLS 1.0 e 1.1); RFC 7568 (SSLv3); NIST SP 800-52 Rev. 2"
 
 - id: TLS-002
   service: nginx
@@ -89,4 +89,4 @@
   rationale: >
     Expõe a versão do Nginx nos cabeçalhos e páginas de erro (divulgação de informação).
   fix: "server_tokens off;"
-  reference: "CIS NGINX (identificar benchmark e secção)"
+  reference: "CIS NGINX Benchmark v3.0.0, rec. 2.5.1 (server_tokens off)"

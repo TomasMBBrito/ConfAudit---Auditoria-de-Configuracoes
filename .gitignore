@@ -6,3 +6,5 @@ __pycache__/
 lab/nginx/certs/*
 !lab/nginx/certs/.gitkeep
 results/raw/confaudit/
+*.key
+*.crt

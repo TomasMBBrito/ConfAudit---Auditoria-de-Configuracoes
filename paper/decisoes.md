@@ -79,3 +79,22 @@ Cada mudança de decisão fica aqui com a data e o motivo. É material para a se
 - **Porquê:** é o relatório que se mostra na demo, e o `ssh_composto` tem de se ler sem explicação (passo 2.10 do guia).
 - **O que não mudou:** o formato JSON, que é o usado nas métricas.
 - `report.py` é um ficheiro partilhado: é preciso avisar o Brito.
+
+## 2026-12-29 — OpenSSL local contra o do contentor (TLS-002)
+
+- **Facto:** o OpenSSL do PC do Brito é o 3.5.9 e o do contentor `nginx:1.26.3-bookworm` é o 3.0.15. Nenhum dos dois conhece a suite `DES-CBC3-SHA` (3DES): dá `no cipher match`, mesmo com `@SECLEVEL=0`. Os dois conhecem a `NULL-SHA256` com `@SECLEVEL=0`, e a lista de suites que devolvem é igual.
+- **Problema:** com uma suite 3DES, o `openssl ciphers -v` devolve erro, a expansão do motor fica vazia e a TLS-002 não dispara.
+- **Decisão:** o caso `tls_02_ciphers` usa `ssl_ciphers ECDHE-RSA-AES128-GCM-SHA256:NULL-SHA256:@SECLEVEL=0;`, que dá o mesmo resultado nos dois ambientes.
+- **Limitação (para o artigo):** a TLS-002 depende da versão do OpenSSL. Uma suite fraca que o OpenSSL já não conheça não é detetada (lista vazia). Por isso as versões estão fixadas e documentadas.
+
+## 2026-12-29 — TLS-005 é comparável com o sslyze
+
+- **Teste:** o sslyze 6.1.0 (`--http_headers`) correu em `tls_00_seguro` (com HSTS) e em `tls_05_sem_hsts` (sem HSTS). No primeiro, `strict_transport_security_header` vem com `max_age: 31536000`; no segundo vem `None`. O JSON está em `results/raw/sslyze/`.
+- **Decisão:** a TLS-005 passa a `COMPARABLE` para o sslyze em `dataset/coverage.csv`.
+- **Limitação (para o artigo):** o sslyze só pede a raiz `/`. Vê o HSTS do `server`, mas não deteta o caso em que um `add_header` num `location` anula o HSTS herdado (`tls_hard_add_header`), nem explica a causa. O ConfAudit deteta-o e indica a linha.
+
+## 2026-12-29 — Referências das regras TLS
+
+- **TLS-006:** referência passou a "CIS NGINX Benchmark v3.0.0, rec. 2.5.1 (server_tokens off)". A recomendação 2.5.1 confirmou-se numa página da Tenable sobre o v3.0.0. O CIS lista também uma versão 3.1.0, a confirmar no PDF.
+- **TLS-001:** acrescentada a RFC 7568 (SSLv3), porque a RFC 8996 só trata do TLS 1.0 e 1.1.
+- **TLS-002 a TLS-005:** mantidas as referências (NIST SP 800-52 Rev. 2, NIST SP 800-131A Rev. 2, RFC 6797 e Mozilla Server Side TLS). Os números das secções do NIST ficam por confirmar nos documentos.
