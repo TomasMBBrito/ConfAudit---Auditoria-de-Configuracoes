@@ -22,7 +22,7 @@ for cfg in dataset/cases/nginx/*.conf; do
   $DC cp "$cfg" nginx:/etc/nginx/nginx.conf
   if ! $DC exec -T nginx nginx -t; then echo "$case nginx -t falhou" >> results/static_only.txt; continue; fi
   $DC exec -T nginx nginx -s reload && sleep 1
-  $DC exec -T tools sslyze --json_out=- nginx-test:443 > "results/raw/sslyze/$case.json"
+  $DC exec -T tools sslyze --sslv2 --sslv3 --tlsv1 --tlsv1_1 --tlsv1_2 --tlsv1_3 --certinfo --http_headers --json_out=- nginx-test:443 > "results/raw/sslyze/$case.json"
   echo "sslyze: $case"
 done
 echo "Casos só análise estática:"; cat results/static_only.txt
